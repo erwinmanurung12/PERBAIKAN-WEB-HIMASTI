@@ -95,22 +95,7 @@ class PublicController extends Controller
             })
             ->values();
 
-        $bphCount = $periodeAktif
-            ? Pengurus::where('periode_id', $periodeAktif->id)->whereNull('divisi_id')
-                ->where('jabatan', 'not like', '%MPH%')->where('jabatan', 'not like', '%Majelis%')->count()
-            : 0;
-
-        $divisiList = collect([
-            [
-                'id' => 'bph',
-                'href' => '/divisi/bph',
-                'nama' => 'Badan Pengurus Harian',
-                'deskripsi' => 'Ketua, wakil, sekretaris, dan bendahara yang mengoordinasikan seluruh kegiatan himpunan.',
-                'pengurus_count' => $bphCount,
-                'program_kerja_count' => 3,
-                'image_url' => null,
-            ],
-        ])->concat($rawDivisi->map(fn ($d) => [
+        $divisiList = $rawDivisi->map(fn ($d) => [
             'id' => $d->id,
             'href' => "/divisi/{$d->id}",
             'nama' => $this->normalizeDivisiLabel($d->nama),
@@ -118,7 +103,7 @@ class PublicController extends Controller
             'pengurus_count' => $d->pengurus_count,
             'program_kerja_count' => $d->program_kerja_count,
             'image_url' => $d->image_url,
-        ]))->values();
+        ])->values();
 
         $ketuaPengurus = $periodeAktif
             ? Pengurus::where('periode_id', $periodeAktif->id)
@@ -1475,49 +1460,15 @@ class PublicController extends Controller
 
     public function akademik()
     {
-        $approved = BankSoal::where('status', 'Disetujui')
-            ->orderByDesc('updated_at')
-            ->get()
-            ->groupBy(fn ($b) => strtolower(trim((string) $b->mata_kuliah)));
-
-        $defaultCourses = [
-            ['mata_kuliah' => 'Algoritma & Pemrograman', 'semester' => 1, 'tersedia' => 'UTS · UAS · Kuis'],
-            ['mata_kuliah' => 'Struktur Data', 'semester' => 2, 'tersedia' => 'UTS · UAS'],
-            ['mata_kuliah' => 'Basis Data', 'semester' => 3, 'tersedia' => 'UTS · UAS · Praktikum'],
-            ['mata_kuliah' => 'Sistem Operasi', 'semester' => 3, 'tersedia' => 'UTS · UAS'],
-            ['mata_kuliah' => 'Jaringan Komputer', 'semester' => 4, 'tersedia' => 'UTS · UAS'],
-            ['mata_kuliah' => 'Rekayasa Perangkat Lunak', 'semester' => 4, 'tersedia' => 'UTS · UAS · Tugas'],
-            ['mata_kuliah' => 'Kecerdasan Buatan', 'semester' => 5, 'tersedia' => 'UTS · UAS'],
-            ['mata_kuliah' => 'Pemrograman Web', 'semester' => 5, 'tersedia' => 'UTS · Proyek'],
-        ];
-
-        $matchedKeys = [];
-        $bankSoalRows = [];
-
-        foreach ($defaultCourses as $course) {
-            $key = strtolower($course['mata_kuliah']);
-            $grp = $approved->get($key);
-            if (! $grp) {
-                // Cocokkan parsial (mis. "Struktur Data" vs "Algoritma dan Struktur Data")
-                $foundKey = $approved->keys()->first(fn ($k) => str_contains($k, $key) || str_contains($key, $k));
-                if ($foundKey && ! in_array($foundKey, $matchedKeys, true)) {
-                    $grp = $approved->get($foundKey);
-                    $matchedKeys[] = $foundKey;
-                }
-            } else {
-                $matchedKeys[] = $key;
-            }
-
-            $latest = $grp?->first();
-            $bankSoalRows[] = [
-                'mata_kuliah' => $course['mata_kuliah'],
-                'semester' => $course['semester'],
-                'tersedia' => $course['tersedia'],
-                'jumlah_file' => $grp ? $grp->count() : 3,
-                'diperbarui' => $latest?->updated_at?->format('d M Y') ?? '02 Des 2026',
-                'download_id' => $latest?->id,
-            ];
-        }
+        $bankSoalRows = collect($this->buildBankSoalCatalog())->map(fn ($c) => [
+            'slug' => $c['slug'],
+            'mata_kuliah' => $c['mata_kuliah'],
+            'semester' => $c['semester'],
+            'tersedia' => $c['tersedia'],
+            'jumlah_file' => $c['jumlah_file'],
+            'diperbarui' => $c['diperbarui'],
+            'download_id' => $c['download_id'],
+        ])->values();
 
         // Kalender Informatika bulan berjalan (gabungan agenda akademik & kegiatan HIMASTI)
         $refDate = Carbon::today();
@@ -1577,6 +1528,198 @@ class PublicController extends Controller
             'kalenderLabel' => $refDate->translatedFormat('F Y'),
             'kalenderCells' => $cells,
         ]);
+    }
+
+    public function bankSoalDetail(string $slug)
+    {
+        $catalog = collect($this->buildBankSoalCatalog());
+        $course = $catalog->firstWhere('slug', $slug);
+        abort_if(! $course, 404);
+
+        return Inertia::render('himasti/Public/BankSoalDetail', [
+            'course' => $course,
+        ]);
+    }
+
+    /**
+     * Katalog mata kuliah & rincian berkas Bank Soal & Materi publik.
+     * Urutan berkas: UTS -> UAS -> Kuis -> Proyek -> Materi mingguan.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function buildBankSoalCatalog(): array
+    {
+        $approved = BankSoal::where('status', 'Disetujui')
+            ->orderByDesc('tahun')
+            ->orderByDesc('updated_at')
+            ->get()
+            ->groupBy(fn ($b) => strtolower(trim((string) $b->mata_kuliah)));
+
+        $defaultCourses = [
+            ['mata_kuliah' => 'Algoritma & Pemrograman', 'semester' => 1, 'tersedia' => 'UTS · UAS · Kuis'],
+            ['mata_kuliah' => 'Struktur Data', 'semester' => 2, 'tersedia' => 'UTS · UAS'],
+            ['mata_kuliah' => 'Basis Data', 'semester' => 3, 'tersedia' => 'UTS · UAS · Praktikum'],
+            ['mata_kuliah' => 'Sistem Operasi', 'semester' => 3, 'tersedia' => 'UTS · UAS'],
+            ['mata_kuliah' => 'Jaringan Komputer', 'semester' => 4, 'tersedia' => 'UTS · UAS'],
+            ['mata_kuliah' => 'Rekayasa Perangkat Lunak', 'semester' => 4, 'tersedia' => 'UTS · UAS · Tugas'],
+            ['mata_kuliah' => 'Kecerdasan Buatan', 'semester' => 5, 'tersedia' => 'UTS · UAS'],
+            ['mata_kuliah' => 'Pemrograman Web', 'semester' => 5, 'tersedia' => 'UTS · Proyek'],
+        ];
+
+        $matchedKeys = [];
+        $courses = [];
+
+        foreach ($defaultCourses as $course) {
+            $key = strtolower($course['mata_kuliah']);
+            $grp = $approved->get($key);
+            if (! $grp) {
+                $foundKey = $approved->keys()->first(fn ($k) => str_contains($k, $key) || str_contains($key, $k));
+                if ($foundKey && ! in_array($foundKey, $matchedKeys, true)) {
+                    $grp = $approved->get($foundKey);
+                    $matchedKeys[] = $foundKey;
+                }
+            } else {
+                $matchedKeys[] = $key;
+            }
+
+            $files = $this->buildCourseFileEntries($course['mata_kuliah'], $grp, $course['tersedia']);
+            $latest = $grp?->first();
+
+            $courses[] = [
+                'slug' => Str::slug($course['mata_kuliah']),
+                'mata_kuliah' => $course['mata_kuliah'],
+                'semester' => $course['semester'],
+                'tersedia' => $course['tersedia'],
+                'jumlah_file' => count($files),
+                'diperbarui' => $latest?->updated_at?->format('d M Y') ?? '02 Des 2026',
+                'download_id' => $latest?->id,
+                'files' => $files,
+            ];
+        }
+
+        // Sertakan mata kuliah tambahan dari database yang belum masuk daftar default
+        foreach ($approved as $key => $grp) {
+            if (in_array($key, $matchedKeys, true)) {
+                continue;
+            }
+            $first = $grp->first();
+            $jenisLabels = $grp->map(fn ($b) => $b->inferJenis())->unique()->values()->all();
+            $tersedia = implode(' · ', $jenisLabels ?: ['Bank Soal']);
+            $files = $this->buildCourseFileEntries($first->mata_kuliah, $grp, $tersedia);
+
+            $courses[] = [
+                'slug' => Str::slug($first->mata_kuliah),
+                'mata_kuliah' => $first->mata_kuliah,
+                'semester' => $first->semester,
+                'tersedia' => $tersedia,
+                'jumlah_file' => count($files),
+                'diperbarui' => $first->updated_at?->format('d M Y') ?? '-',
+                'download_id' => $first->id,
+                'files' => $files,
+            ];
+        }
+
+        return $courses;
+    }
+
+    /**
+     * Susun daftar berkas per mata kuliah berurutan:
+     * UTS -> UAS -> Kuis -> Tugas -> Proyek -> Praktikum -> Materi mingguan.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function buildCourseFileEntries(string $courseName, ?\Illuminate\Support\Collection $grp, string $tersedia): array
+    {
+        $entries = [];
+        $coveredJenis = [];
+
+        if ($grp) {
+            foreach ($grp as $b) {
+                $jenis = $b->inferJenis();
+                $coveredJenis[] = $jenis;
+                $labelNama = match ($jenis) {
+                    'UTS' => "Soal UTS — {$b->mata_kuliah} ({$b->tahun}) (PDF)",
+                    'UAS' => "Soal UAS — {$b->mata_kuliah} ({$b->tahun}) (PDF)",
+                    'Kuis' => "Kuis — {$b->mata_kuliah} ({$b->tahun}) (PDF)",
+                    'Tugas' => "Tugas — {$b->mata_kuliah} ({$b->tahun}) (PDF)",
+                    'Proyek' => "Proyek / tugas besar — {$b->mata_kuliah} ({$b->tahun}) (PDF)",
+                    'Praktikum' => "Modul Praktikum — {$b->mata_kuliah} ({$b->tahun}) (PDF)",
+                    default => "Materi — {$b->mata_kuliah} ({$b->tahun}) (PDF)",
+                };
+
+                $entries[] = [
+                    'id' => 'db-' . $b->id,
+                    'bank_soal_id' => $b->id,
+                    'jenis_label' => $jenis,
+                    'filter_jenis' => $jenis,
+                    'nama_berkas' => $labelNama,
+                    'sort_order' => BankSoal::jenisSortOrder($jenis),
+                ];
+            }
+        }
+
+        $tokens = array_values(array_filter(array_map('trim', explode('·', $tersedia))));
+        foreach ($tokens as $tok) {
+            $normalized = match (strtolower($tok)) {
+                'uts' => 'UTS',
+                'uas' => 'UAS',
+                'kuis' => 'Kuis',
+                'tugas' => 'Tugas',
+                'proyek' => 'Proyek',
+                'praktikum' => 'Praktikum',
+                default => null,
+            };
+            if ($normalized !== null && ! in_array($normalized, $coveredJenis, true)) {
+                $coveredJenis[] = $normalized;
+                $namaBerkas = match ($normalized) {
+                    'UTS' => "Soal UTS — Ganjil 2025/2026 (PDF)",
+                    'UAS' => "Soal UAS — Ganjil 2025/2026 (PDF)",
+                    'Kuis' => "Kuis 1–3 (gabungan) (PDF)",
+                    'Tugas' => "Kumpulan Tugas Terstruktur (PDF)",
+                    'Proyek' => "Proyek / tugas besar (PDF)",
+                    'Praktikum' => "Modul & Soal Praktikum (PDF)",
+                };
+                $entries[] = [
+                    'id' => 'curated-' . strtolower($normalized),
+                    'bank_soal_id' => null,
+                    'jenis_label' => $normalized,
+                    'filter_jenis' => $normalized,
+                    'nama_berkas' => $namaBerkas,
+                    'sort_order' => BankSoal::jenisSortOrder($normalized),
+                ];
+            }
+        }
+
+        if (! in_array('Materi', $coveredJenis, true)) {
+            $entries[] = [
+                'id' => 'curated-materi-1',
+                'bank_soal_id' => null,
+                'jenis_label' => 'Minggu 1',
+                'filter_jenis' => 'Materi',
+                'nama_berkas' => 'Materi Minggu 1 — Pengantar (PDF)',
+                'sort_order' => 10,
+            ];
+            $entries[] = [
+                'id' => 'curated-materi-2',
+                'bank_soal_id' => null,
+                'jenis_label' => 'Minggu 2–14',
+                'filter_jenis' => 'Materi',
+                'nama_berkas' => 'Materi Minggu 2–14 (arsip) (PDF)',
+                'sort_order' => 11,
+            ];
+        }
+
+        usort($entries, fn ($a, $b) => $a['sort_order'] <=> $b['sort_order']);
+
+        return array_values(array_map(function ($item) use ($courseName) {
+            $item['portal_url'] = '/portal/akademik?' . http_build_query([
+                'tab' => 'bank-soal',
+                'q' => $courseName,
+                'jenis' => $item['filter_jenis'],
+            ]);
+            unset($item['sort_order']);
+            return $item;
+        }, $entries));
     }
 
     public function studyClubDetail(string $slug)

@@ -194,20 +194,201 @@ export function SwipeCarousel({ title, subtitle, moreHref, moreLabel, showArrows
     );
 }
 
-export function MediaImage({ src, alt, label = "HIMASTI IT Del", height = 200, style = {}, className = "", onClick }) {
+export const MEDIA_PRESETS = {
+    portrait: { aspectRatio: "3 / 4", fit: "cover", focalPoint: "center 18%" },
+    avatar: { aspectRatio: "1 / 1", fit: "cover", focalPoint: "center 18%" },
+    card: { aspectRatio: "16 / 10", fit: "cover", focalPoint: "center center" },
+    poster: { aspectRatio: "4 / 5", fit: "cover", focalPoint: "center center" },
+    product: { aspectRatio: "1 / 1", fit: "contain", focalPoint: "center center" },
+    banner: { aspectRatio: "16 / 9", fit: "cover", focalPoint: "center center" },
+    logo: { aspectRatio: "16 / 9", fit: "contain", focalPoint: "center center" },
+};
+
+export function getInitials(nama = "", fallback = "HM") {
+    const parts = String(nama || "").trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return fallback;
+    return parts.slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+}
+
+export function MediaImage({
+    src,
+    alt,
+    label = "HIMASTI IT Del",
+    preset,
+    ratio,
+    fit,
+    focalPoint,
+    eager = false,
+    fallback = null,
+    height,
+    style = {},
+    className = "",
+    onClick,
+}) {
+    const presetConfig = preset ? MEDIA_PRESETS[preset] : null;
+    const resolvedRatio = ratio || presetConfig?.aspectRatio || null;
+    const resolvedFit = fit || presetConfig?.fit || "cover";
+    const resolvedPos = focalPoint || presetConfig?.focalPoint || "center center";
+
+    const [loaded, setLoaded] = useState(false);
+    const [errored, setErrored] = useState(false);
+
+    useEffect(() => {
+        setLoaded(false);
+        setErrored(false);
+    }, [src]);
+
+    const showImage = Boolean(src) && !errored;
+    const boxStyle = {
+        cursor: onClick ? "pointer" : "default",
+        ...(resolvedRatio
+            ? { aspectRatio: resolvedRatio }
+            : height !== undefined
+            ? { height: typeof height === "number" ? `${height}px` : height }
+            : { aspectRatio: "16 / 10" }),
+        ...style,
+    };
+
+    const isCompact = typeof height === "number" && height <= 90;
+
     return (
         <div
-            className={`media-box ${className}`}
-            style={{ height: typeof height === "number" ? `${height}px` : height, cursor: onClick ? "pointer" : "default", ...style }}
+            className={`media-box ${resolvedFit === "contain" ? "media-box-contain" : ""} ${className}`}
+            style={boxStyle}
             onClick={onClick}
         >
-            {src ? (
-                <img src={src} alt={alt || label} loading="lazy" draggable="false" />
+            {showImage ? (
+                <>
+                    {!loaded && <div className="media-skeleton" aria-hidden="true" />}
+                    <img
+                        src={src}
+                        alt={alt || label || "Gambar HIMASTI IT Del"}
+                        loading={eager ? "eager" : "lazy"}
+                        decoding="async"
+                        draggable="false"
+                        onLoad={() => setLoaded(true)}
+                        onError={() => setErrored(true)}
+                        style={{
+                            objectFit: resolvedFit,
+                            objectPosition: resolvedPos,
+                            opacity: loaded ? 1 : 0,
+                        }}
+                    />
+                </>
+            ) : fallback ? (
+                fallback
             ) : (
-                <div className="media-placeholder" style={{ minHeight: typeof height === "number" ? `${height}px` : "180px" }}>
+                <div className={`media-placeholder ${isCompact ? "media-placeholder-compact" : ""}`}>
                     <img src="/img/himasti-logo-light.png" alt="Logo HIMASTI IT Del" draggable="false" />
-                    <span>{label}</span>
+                    {!isCompact && label && <span>{label}</span>}
                 </div>
+            )}
+        </div>
+    );
+}
+
+export function PortraitCard({
+    src,
+    name,
+    role,
+    themeClass = "figma-bph-theme-0",
+    focalPoint = "center 18%",
+    eager = false,
+}) {
+    const [loaded, setLoaded] = useState(false);
+    const [errored, setErrored] = useState(false);
+
+    useEffect(() => {
+        setLoaded(false);
+        setErrored(false);
+    }, [src]);
+
+    const showPhoto = Boolean(src) && !errored;
+
+    return (
+        <div className={`figma-bph-card ${themeClass}`}>
+            {showPhoto ? (
+                <>
+                    {!loaded && <div className="media-skeleton media-skeleton-dark" aria-hidden="true" />}
+                    <img
+                        src={src}
+                        alt={name ? `${name}${role ? ` — ${role}` : ""}` : "Pengurus HIMASTI IT Del"}
+                        className="figma-bph-photo"
+                        loading={eager ? "eager" : "lazy"}
+                        decoding="async"
+                        draggable="false"
+                        onLoad={() => setLoaded(true)}
+                        onError={() => setErrored(true)}
+                        style={{
+                            objectPosition: focalPoint,
+                            opacity: loaded ? 1 : 0,
+                        }}
+                    />
+                    <div className="figma-bph-scrim" aria-hidden="true" />
+                </>
+            ) : (
+                <div className="figma-bph-silhouette" aria-hidden="true">
+                    <svg viewBox="0 0 180 200" fill="#FFFFFF">
+                        <circle cx="90" cy="60" r="38" />
+                        <path d="M22,188 C22,138 50,110 90,110 C130,110 158,138 158,188 Z" />
+                    </svg>
+                </div>
+            )}
+
+            <div className="figma-bph-info">
+                <strong className="figma-bph-name">{name}</strong>
+                {role && <span className="figma-bph-role">{role}</span>}
+            </div>
+        </div>
+    );
+}
+
+export function AvatarMedia({
+    src,
+    name = "",
+    fallbackInitials,
+    className = "",
+    focalPoint = "center 18%",
+    size,
+    style = {},
+    eager = false,
+}) {
+    const [loaded, setLoaded] = useState(false);
+    const [errored, setErrored] = useState(false);
+
+    useEffect(() => {
+        setLoaded(false);
+        setErrored(false);
+    }, [src]);
+
+    const showImg = Boolean(src) && !errored;
+    const initials = fallbackInitials || getInitials(name, "HM");
+    const sizeStyle = size ? { width: `${size}px`, height: `${size}px`, ...style } : style;
+
+    return (
+        <div className={`media-avatar ${className}`} style={sizeStyle}>
+            {showImg ? (
+                <>
+                    {!loaded && <div className="media-skeleton" aria-hidden="true" />}
+                    <img
+                        src={src}
+                        alt={name || "Foto profil anggota"}
+                        loading={eager ? "eager" : "lazy"}
+                        decoding="async"
+                        draggable="false"
+                        onLoad={() => setLoaded(true)}
+                        onError={() => setErrored(true)}
+                        style={{
+                            objectFit: "cover",
+                            objectPosition: focalPoint,
+                            opacity: loaded ? 1 : 0,
+                        }}
+                    />
+                </>
+            ) : (
+                <span className="media-avatar-initials" aria-hidden="true">
+                    {initials}
+                </span>
             )}
         </div>
     );

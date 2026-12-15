@@ -469,4 +469,59 @@ class HimastiSrsTest extends TestCase
         $this->expectException(RuntimeException::class);
         $log->delete();
     }
+
+    public function test_bank_soal_halaman_detail_alur_masuk_untuk_unduh_dan_divisi_beranda_tanpa_bph(): void
+    {
+        // 1. Beranda: Bagian Divisi tidak menampilkan "Badan Pengurus Harian", hanya divisi aktif
+        $berandaPage = $this->inertiaPage($this->get('/')->assertStatus(200));
+        $divisiList = $berandaPage['props']['divisiList'] ?? [];
+        $this->assertNotEmpty($divisiList);
+        $divisiNames = array_map(fn ($d) => $d['nama'] ?? '', $divisiList);
+        $this->assertNotContains('Badan Pengurus Harian', $divisiNames);
+
+        // BPH tetap ada di /divisi/bph dan /tentang
+        $this->get('/divisi/bph')->assertStatus(200);
+        $this->get('/tentang')->assertStatus(200);
+
+        // 2. Halaman Publik Akademik & Halaman Detail Mata Kuliah (/bank-soal/{slug})
+        $akdPage = $this->inertiaPage($this->get('/akademik')->assertStatus(200));
+        $rows = $akdPage['props']['bankSoalRows'] ?? [];
+        $this->assertNotEmpty($rows);
+        $basisDataRow = collect($rows)->firstWhere('slug', 'basis-data');
+        $this->assertNotNull($basisDataRow);
+
+        $detailPage = $this->inertiaPage($this->get('/bank-soal/basis-data')->assertStatus(200));
+        $this->assertSame('himasti/Public/BankSoalDetail', $detailPage['component']);
+        $course = $detailPage['props']['course'] ?? [];
+        $this->assertSame('Basis Data', $course['mata_kuliah'] ?? null);
+        $this->assertNotEmpty($course['files'] ?? []);
+        $this->assertSame('UTS', $course['files'][0]['filter_jenis'] ?? null);
+
+        // 3. Alur "Masuk untuk unduh" -> Login Anggota -> redirect ke /portal/akademik terfilter
+        $targetPortal = '/portal/akademik?tab=bank-soal&q=Basis+Data&jenis=UTS';
+        $loginPage = $this->inertiaPage(
+            $this->get('/login?tab=anggota&redirect=' . urlencode($targetPortal))->assertStatus(200)
+        );
+        $this->assertSame($targetPortal, $loginPage['props']['redirectTo'] ?? null);
+
+        $anggotaAktif = Anggota::where('nim', '11S24031')->firstOrFail();
+        $this->post('/login/anggota', [
+            'sdi_identifier' => $anggotaAktif->nim,
+            'password' => 'himasti123',
+            'redirect' => $targetPortal,
+        ])->assertRedirect($targetPortal);
+
+        // Jika sudah login, mengunjungi /login?redirect=... langsung dilewati ke tujuan
+        $this->get('/login?tab=anggota&redirect=' . urlencode($targetPortal))
+            ->assertRedirect($targetPortal);
+
+        // 4. Halaman Akademik Anggota memfilter mata kuliah & jenis serta menyertakan kolom jenis
+        $memberAkdPage = $this->inertiaPage($this->get($targetPortal)->assertStatus(200));
+        $memberSoals = $memberAkdPage['props']['bankSoals'] ?? [];
+        $this->assertNotEmpty($memberSoals);
+        foreach ($memberSoals as $soal) {
+            $this->assertSame('UTS', $soal['jenis'] ?? null);
+            $this->assertStringContainsStringIgnoringCase('Basis Data', $soal['mata_kuliah'] ?? '');
+        }
+    }
 }

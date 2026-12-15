@@ -11,6 +11,7 @@ export default function Login({
     oldUsername = "",
     errorMsg = null,
     oidcEnabled = false,
+    redirectTo = null,
 }) {
     const [tab, setTab] = useState(activeTab === "pengurus" ? "pengurus" : "anggota");
     const [showForgotNote, setShowForgotNote] = useState(false);
@@ -18,6 +19,7 @@ export default function Login({
     const anggotaForm = useForm({
         sdi_identifier: "",
         password: "",
+        redirect: redirectTo || "",
     });
 
     const pengurusForm = useForm({
@@ -170,7 +172,10 @@ export default function Login({
                                         type="button"
                                         className="figma-login-submit"
                                         onClick={() => {
-                                            window.location.assign("/auth/openid/redirect");
+                                            const target = redirectTo
+                                                ? `/auth/openid/redirect?redirect=${encodeURIComponent(redirectTo)}`
+                                                : "/auth/openid/redirect";
+                                            window.location.assign(target);
                                         }}
                                     >
                                         Masuk dengan Akun SDI IT Del

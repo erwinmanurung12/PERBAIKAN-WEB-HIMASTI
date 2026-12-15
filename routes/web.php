@@ -42,6 +42,7 @@ Route::get('/keuangan', [PublicController::class, 'keuangan'])->name('keuangan.p
 Route::get('/oprec', [PublicController::class, 'oprec'])->name('oprec.public');
 Route::get('/aspirasi', [PublicController::class, 'aspirasi'])->name('aspirasi.public');
 Route::get('/akademik', [PublicController::class, 'akademik'])->name('akademik.public');
+Route::get('/bank-soal/{slug}', [PublicController::class, 'bankSoalDetail'])->name('bank_soal.detail');
 Route::get('/akademik/study-club/{slug}', [PublicController::class, 'studyClubDetail'])->name('akademik.study_club');
 Route::get('/akademik/beasiswa-magang', [PublicController::class, 'beasiswaMagang'])->name('akademik.beasiswa');
 

@@ -407,7 +407,8 @@ a.kpi-card:hover { transform: translateY(-2px); border-color: var(--accent-med);
   letter-spacing: -0.01em;
 }
 .himasti-brand-sub {
-  font-size: 12px; font-weight: 600; color: var(--muted);
+  font-size: 11.5px; font-weight: 600; color: var(--muted);
+  line-height: 1.22;
 }
 .himasti-menu-wrap { display: contents; }
 .himasti-nav-right { justify-self: end; }
@@ -673,7 +674,9 @@ a.kpi-card:hover { transform: translateY(-2px); border-color: var(--accent-med);
 .figma-media-stage {
   position: relative;
   width: 100%;
-  min-height: 360px;
+  aspect-ratio: 16 / 9;
+  min-height: 320px;
+  max-height: 440px;
   border-radius: 22px;
   overflow: hidden;
   background: linear-gradient(180deg, #B9DDFB 0%, #8CB5DC 100%);
@@ -683,18 +686,26 @@ a.kpi-card:hover { transform: translateY(-2px); border-color: var(--accent-med);
   padding: 28px;
   box-shadow: 0 12px 30px rgba(15, 27, 76, 0.08);
 }
+@media (max-width: 640px) {
+  .figma-media-stage {
+    aspect-ratio: 4 / 3;
+    min-height: 250px;
+    padding: 20px;
+  }
+}
 .figma-media-stage-img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center center;
   z-index: 1;
 }
 .figma-media-stage-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(15, 27, 76, 0.04) 25%, rgba(15, 27, 76, 0.72) 100%);
+  background: linear-gradient(180deg, rgba(15, 27, 76, 0.06) 22%, rgba(15, 27, 76, 0.56) 62%, rgba(15, 27, 76, 0.86) 100%);
   z-index: 2;
 }
 .figma-media-stage-content {
@@ -750,9 +761,9 @@ a.kpi-card:hover { transform: translateY(-2px); border-color: var(--accent-med);
   background: #24407A; color: #FFFFFF;
   display: inline-flex; align-items: center; justify-content: center;
   font-family: var(--display); font-weight: 900; font-size: 16px;
-  overflow: hidden; flex-shrink: 0;
+  overflow: hidden; flex-shrink: 0; position: relative;
 }
-.figma-ketua-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.figma-ketua-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center 18%; }
 .figma-kabinet-link {
   display: inline-flex;
   align-items: center;
@@ -1334,7 +1345,8 @@ a.kpi-card:hover { transform: translateY(-2px); border-color: var(--accent-med);
 
 .figma-bph-card {
   position: relative;
-  height: 290px;
+  width: 100%;
+  aspect-ratio: 3 / 4;
   border-radius: 18px;
   overflow: hidden;
   display: flex;
@@ -1358,44 +1370,64 @@ a.kpi-card:hover { transform: translateY(-2px); border-color: var(--accent-med);
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 18%;
+  transition: opacity .22s ease;
   z-index: 1;
 }
 .figma-bph-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.04) 38%, rgba(0, 0, 0, 0.72) 100%);
+  background: linear-gradient(180deg, rgba(8, 18, 48, 0) 44%, rgba(8, 18, 48, 0.56) 70%, rgba(8, 18, 48, 0.90) 100%);
   z-index: 2;
+  pointer-events: none;
 }
 .figma-bph-silhouette {
   position: absolute;
-  inset: 14px 10px 40px;
+  left: 16%;
+  right: 16%;
+  top: 10%;
+  bottom: 28%;
   display: flex;
   align-items: center;
   justify-content: center;
-  opacity: 0.34;
+  opacity: 0.36;
   z-index: 1;
   pointer-events: none;
+}
+.figma-bph-silhouette svg {
+  width: 100%;
+  height: 100%;
+  max-width: 150px;
+  max-height: 170px;
 }
 .figma-bph-info {
   position: relative;
   z-index: 3;
+  min-width: 0;
 }
 .figma-bph-name {
-  display: block;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
   font-family: var(--display);
-  font-size: 16.5px;
+  font-size: 16px;
   font-weight: 900;
   color: #FFFFFF;
   line-height: 1.25;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.42);
 }
 .figma-bph-role {
-  display: block;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
   font-size: 12.5px;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.9);
-  margin-top: 3px;
+  color: rgba(255, 255, 255, 0.94);
+  margin-top: 4px;
   line-height: 1.35;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
 }
 
 /* Wide Pastel Divisi Cards dengan 3 Mini Card Program Kerja Terbaru */
@@ -1529,7 +1561,7 @@ a.kpi-card:hover { transform: translateY(-2px); border-color: var(--accent-med);
   overflow: hidden;
   flex-shrink: 0;
 }
-.figma-mph-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.figma-mph-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center 18%; }
 
 /* Arsip Kepengurusan Cards (#EFF3FD + Kotak Biru KB) */
 .figma-arsip-grid {
@@ -1641,12 +1673,13 @@ a.kpi-card:hover { transform: translateY(-2px); border-color: var(--accent-med);
   display: grid;
   gap: 20px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}
+@media (max-width: 480px) {
+  .figma-divisi-pengurus-grid { gap: 14px; }
 }
 @media (min-width: 900px) {
   .figma-divisi-pengurus-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-.figma-divisi-pengurus-grid .figma-bph-card {
-  height: 265px;
 }
 
 /* Program Kerja Divisi — 2 Kolom Kartu Putih Bersih */
@@ -1882,7 +1915,8 @@ a.kpi-card:hover { transform: translateY(-2px); border-color: var(--accent-med);
 }
 .figma-ev-upcoming-media {
   position: relative;
-  height: 156px;
+  width: 100%;
+  aspect-ratio: 16 / 10;
   overflow: hidden;
   background: #1B3366;
 }
@@ -2052,17 +2086,137 @@ a.kpi-card:hover { transform: translateY(-2px); border-color: var(--accent-med);
   pointer-events: none;
 }
 
-/* Media, Placeholder & Store Auto-Layout Slideshow */
-.media-box { width: 100%; border-radius: 16px; overflow: hidden; background: var(--accent-soft); position: relative; }
-.media-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Media, Placeholder, Skeleton & Avatar Reusable */
+.media-box {
+  width: 100%; border-radius: 16px; overflow: hidden;
+  background: var(--accent-soft); position: relative;
+}
+.media-box.media-box-contain {
+  background: linear-gradient(145deg, #F1F5FD 0%, #E6EEF9 100%);
+  padding: 10px;
+}
+.media-box img {
+  width: 100%; height: 100%; object-fit: cover; object-position: center center;
+  display: block; transition: opacity .22s ease;
+}
+.media-box.media-box-contain img { border-radius: 10px; }
+.media-skeleton {
+  position: absolute; inset: 0; z-index: 1;
+  background: linear-gradient(110deg, #E6EEF9 8%, #F3F7FE 18%, #E6EEF9 33%);
+  background-size: 200% 100%;
+  animation: mediaShimmer 1.35s linear infinite;
+}
+.media-skeleton-dark {
+  background: linear-gradient(110deg, rgba(255,255,255,0.08) 8%, rgba(255,255,255,0.20) 18%, rgba(255,255,255,0.08) 33%);
+  background-size: 200% 100%;
+}
+@keyframes mediaShimmer {
+  to { background-position-x: -200%; }
+}
 .media-placeholder {
-  width: 100%; height: 100%; min-height: 180px;
+  width: 100%; height: 100%;
   background: linear-gradient(135deg, #162B66 0%, #244485 60%, #3764A8 100%);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
-  color: #CFE0F5; text-align: center; padding: 20px;
+  color: #CFE0F5; text-align: center; padding: 16px;
 }
-.media-placeholder img { width: 54px; height: auto; opacity: .94; object-fit: contain; }
-.media-placeholder span { font-size: 13.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.media-placeholder img { width: 52px; height: auto; opacity: .94; object-fit: contain; }
+.media-placeholder span { font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; line-height: 1.35; }
+.media-placeholder.media-placeholder-compact { padding: 6px; gap: 0; }
+.media-placeholder.media-placeholder-compact img { width: 28px; }
+
+.media-avatar {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: #E5ECFC;
+  color: #24407A;
+  font-family: var(--display);
+  font-weight: 900;
+}
+.media-avatar img {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+  display: block;
+  transition: opacity .22s ease;
+}
+.media-avatar-initials {
+  font-size: 0.9em;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  user-select: none;
+}
+
+/* Pratinjau Upload Gambar (ImageUploadField) */
+.img-upload-field { display: flex; flex-direction: column; gap: 8px; }
+.img-upload-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1.5px dashed #CBD5E1;
+  background: #F8FAFC;
+}
+.img-upload-preview {
+  width: 132px;
+  max-width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #E8F0FC;
+  border: 1px solid #D5E3F7;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.img-upload-preview img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.img-upload-placeholder {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #64748B;
+  text-align: center;
+  padding: 10px;
+}
+.img-upload-controls {
+  flex: 1;
+  min-width: 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.img-upload-meta { font-size: 12px; color: #64748B; line-height: 1.45; }
+.img-upload-err { font-size: 12.5px; color: #B42318; font-weight: 700; }
+.img-upload-multi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+.img-upload-multi-item {
+  aspect-ratio: 4 / 3;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #D5E3F7;
+  background: #E8F0FC;
+}
+.img-upload-multi-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
 
 /* Store Auto-Layout Adaptive Frame */
 .store-frame {
@@ -2945,9 +3099,10 @@ a.kpi-card:hover { transform: translateY(-2px); border-color: var(--accent-med);
 }
 .figma-oprec-poster {
   width: 100%;
-  min-height: 256px;
+  aspect-ratio: 4 / 5;
+  max-height: 430px;
   border-radius: 16px;
-  background: linear-gradient(145deg, #CAD6FF 0%, #BCCBFF 100%);
+  background: linear-gradient(145deg, #E8F0FD 0%, #D4E4FC 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2956,11 +3111,13 @@ a.kpi-card:hover { transform: translateY(-2px); border-color: var(--accent-med);
   font-weight: 600;
   box-shadow: 0 20px 44px rgba(15, 27, 76, 0.14);
   overflow: hidden;
+  padding: 10px;
 }
 .figma-oprec-poster img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  border-radius: 10px;
   display: block;
 }
 
@@ -3169,7 +3326,8 @@ a.kpi-card:hover { transform: translateY(-2px); border-color: var(--accent-med);
 .figma-pemira-photo {
   position: relative;
   width: 100%;
-  height: 290px;
+  aspect-ratio: 3 / 4;
+  max-height: 390px;
   border-radius: 14px;
   overflow: hidden;
   background: linear-gradient(145deg, #D5E0FF 0%, #BFCFFF 100%);
@@ -3184,6 +3342,7 @@ a.kpi-card:hover { transform: translateY(-2px); border-color: var(--accent-med);
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 18%;
   display: block;
 }
 .figma-pemira-photo-deco-yellow {
@@ -3361,21 +3520,23 @@ a.kpi-card:hover { transform: translateY(-2px); border-color: var(--accent-med);
 .figma-store-photo-box {
   position: relative;
   width: 100%;
-  height: 256px;
+  aspect-ratio: 1 / 1;
   border-radius: 14px;
   overflow: hidden;
-  background: linear-gradient(145deg, #D5E0FF 0%, #BFCFFF 100%);
+  background: linear-gradient(145deg, #EEF4FC 0%, #DFEBFA 100%);
   display: flex;
   align-items: center;
   justify-content: center;
   color: #334155;
   font-size: 13px;
   font-weight: 600;
+  padding: 10px;
 }
 .figma-store-photo-box img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  border-radius: 10px;
   display: block;
 }
 .figma-store-featured-body {
@@ -3794,6 +3955,139 @@ a.kpi-card:hover { transform: translateY(-2px); border-color: var(--accent-med);
   flex-shrink: 0;
 }
 
+/* Bank Soal & Materi Cards + Halaman Detail per Mata Kuliah */
+.figma-akd-course-grid {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+}
+@media (min-width: 640px) {
+  .figma-akd-course-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .figma-akd-course-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.figma-akd-course-card {
+  background: #FFFFFF;
+  border: 1px solid #E5ECF7;
+  border-radius: 16px;
+  padding: 20px 20px 18px;
+  box-shadow: 0 8px 22px rgba(15, 27, 76, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+.figma-akd-course-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px rgba(15, 27, 76, 0.08);
+  border-color: #CBDDF7;
+}
+.figma-akd-course-card h3 {
+  font-size: 16.5px;
+  font-weight: 800;
+  color: #0F172A;
+  margin-top: 6px;
+  line-height: 1.3;
+}
+.figma-akd-course-foot {
+  margin-top: auto;
+  padding-top: 6px;
+}
+.figma-akd-course-empty {
+  background: #FFFFFF;
+  border: 1px solid #E5ECF7;
+  border-radius: 16px;
+  padding: 28px;
+  text-align: center;
+  color: #64748B;
+}
+
+.figma-bs-detail-card {
+  background: #FFFFFF;
+  border: 1px solid #E5ECF7;
+  border-radius: 18px;
+  padding: 26px 28px;
+  box-shadow: 0 12px 30px rgba(15, 27, 76, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.figma-bs-detail-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.figma-bs-detail-head h2 {
+  font-size: clamp(21px, 2.2vw, 26px);
+  font-weight: 900;
+  color: #0F172A;
+}
+.figma-bs-detail-meta {
+  margin-top: 4px;
+  font-size: 13px;
+  color: #64748B;
+  line-height: 1.55;
+}
+.figma-bs-back-link {
+  font-size: 13px;
+  font-weight: 700;
+  color: #64748B;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.figma-bs-back-link:hover {
+  color: #1D4ED8;
+}
+.figma-bs-file-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid #E9EFF8;
+}
+.figma-bs-file-row {
+  display: grid;
+  grid-template-columns: 105px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 4px;
+  border-bottom: 1px solid #EEF2F8;
+}
+.figma-bs-file-kind {
+  font-size: 13px;
+  font-weight: 700;
+  color: #64748B;
+}
+.figma-bs-file-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #334155;
+}
+.figma-bs-file-action {
+  text-align: right;
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .figma-bs-detail-card {
+    padding: 20px 18px;
+  }
+  .figma-bs-file-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .figma-bs-file-action {
+    text-align: left;
+  }
+}
+
 /* =========================================================
    FIGMA DIREKTORI ANGGOTA & ALUMNI (/anggota) — 1:1
    ========================================================= */
@@ -3913,6 +4207,7 @@ a.kpi-card:hover { transform: translateY(-2px); border-color: var(--accent-med);
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 18%;
   display: block;
 }
 .figma-ang-info {

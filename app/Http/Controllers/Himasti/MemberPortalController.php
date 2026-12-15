@@ -276,26 +276,44 @@ class MemberPortalController extends Controller
         $tab = $request->query('tab', 'bank-soal');
         $q = trim((string) $request->query('q', ''));
         $semester = (string) $request->query('semester', '');
+        $jenis = trim((string) $request->query('jenis', ''));
 
         $bankSoalQuery = BankSoal::with('pengunggah')->where('status', 'Disetujui');
         if ($q !== '') {
-            $bankSoalQuery->where('mata_kuliah', 'like', "%{$q}%");
+            $bankSoalQuery->whereRaw('LOWER(mata_kuliah) LIKE ?', ['%' . mb_strtolower($q) . '%']);
         }
         if ($semester !== '') {
             $bankSoalQuery->where('semester', (int) $semester);
         }
 
+        $bankSoalsCollection = $bankSoalQuery
+            ->orderByDesc('tahun')
+            ->orderBy('mata_kuliah')
+            ->get()
+            ->map(function ($b) {
+                $inferredJenis = $b->inferJenis();
+                return [
+                    'id' => $b->id,
+                    'mata_kuliah' => $b->mata_kuliah,
+                    'jenis' => $inferredJenis,
+                    'semester' => $b->semester,
+                    'tahun' => $b->tahun,
+                    'pengunggah' => $b->pengunggah?->nama ?? 'Divisi Pendidikan',
+                    'download_url' => route('file.bank_soal', $b),
+                ];
+            });
+
+        if ($jenis !== '') {
+            $bankSoalsCollection = $bankSoalsCollection
+                ->filter(fn ($row) => strcasecmp($row['jenis'], $jenis) === 0)
+                ->values();
+        }
+
         return Inertia::render('himasti/Member/Akademik', [
             'tab' => in_array($tab, ['bank-soal', 'tutor', 'kalender'], true) ? $tab : 'bank-soal',
-            'filters' => ['q' => $q, 'semester' => $semester],
-            'bankSoals' => $bankSoalQuery->orderByDesc('tahun')->orderBy('mata_kuliah')->get()->map(fn ($b) => [
-                'id' => $b->id,
-                'mata_kuliah' => $b->mata_kuliah,
-                'semester' => $b->semester,
-                'tahun' => $b->tahun,
-                'pengunggah' => $b->pengunggah?->nama ?? 'Divisi Pendidikan',
-                'download_url' => route('file.bank_soal', $b),
-            ]),
+            'filters' => ['q' => $q, 'semester' => $semester, 'jenis' => $jenis],
+            'jenisOptions' => BankSoal::JENIS_LIST,
+            'bankSoals' => $bankSoalsCollection->values(),
             'unggahanSaya' => BankSoal::where('pengunggah_anggota_id', $anggota->id)->orderByDesc('created_at')->get()->map(fn ($u) => [
                 'id' => $u->id,
                 'mata_kuliah' => $u->mata_kuliah,

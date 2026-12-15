@@ -37,13 +37,30 @@ class AuthController extends Controller
     public function showLogin(Request $request)
     {
         $tab = $request->query('tab', 'anggota');
+        $redirectTo = $this->sanitizeInternalRedirect($request->query('redirect'));
+        if ($redirectTo !== null) {
+            $request->session()->put('anggota_login_redirect', $redirectTo);
+            // Jika anggota aktif sudah login, langsung lewati layar login dan arahkan ke tujuan
+            if ($tab !== 'pengurus' && $request->session()->get('anggota_id')) {
+                $anggota = Anggota::find($request->session()->get('anggota_id'));
+                if ($anggota && $anggota->adalahAktif()) {
+                    $request->session()->forget('anggota_login_redirect');
+                    return redirect($redirectTo);
+                }
+            }
+        } else {
+            $redirectTo = $this->sanitizeInternalRedirect($request->session()->get('anggota_login_redirect'));
+        }
+
         return Inertia::render('himasti/Auth/Login', [
             'activeTab' => in_array($tab, ['anggota', 'pengurus'], true) ? $tab : 'anggota',
             'state' => 'normal',
             'sisaPercobaan' => null,
             'sisaMenit' => null,
+            'oldUsername' => '',
             'errorMsg' => null,
             'oidcEnabled' => $this->oidcService->isEnabled(),
+            'redirectTo' => $redirectTo,
         ]);
     }
 
@@ -55,6 +72,9 @@ class AuthController extends Controller
         }
 
         try {
+            $redirectAfter = $this->sanitizeInternalRedirect($request->query('redirect'))
+                ?? $this->sanitizeInternalRedirect($request->session()->get('anggota_login_redirect'));
+
             $redirectUri = trim((string) config('services.oidc.redirect_uri', '')) ?: route('sso.callback');
             $authPayload = $this->oidcService->createAuthSessionPayload($redirectUri);
             $authorizeUrl = $this->oidcService->buildAuthorizationUrl($authPayload);
@@ -64,6 +84,7 @@ class AuthController extends Controller
                 'nonce' => $authPayload['nonce'],
                 'code_verifier' => $authPayload['code_verifier'],
                 'redirect_uri' => $authPayload['redirect_uri'],
+                'redirect_after_login' => $redirectAfter,
                 'created_at' => time(),
             ]);
             // Pastikan sesi PKCE/state tersimpan sebelum 302 redirect ke IdP
@@ -290,7 +311,12 @@ class AuthController extends Controller
                 $request->session()->put('oidc_access_token', $accessToken);
             }
 
-            return redirect()->route('portal.dashboard')
+            $redirectTo = $this->sanitizeInternalRedirect($oidcSession['redirect_after_login'] ?? null)
+                ?? $this->sanitizeInternalRedirect($request->session()->pull('anggota_login_redirect'));
+            $request->session()->forget('anggota_login_redirect');
+
+            $targetUrl = $redirectTo ?: route('portal.dashboard');
+            return redirect()->to($targetUrl)
                 ->with('success', 'Selamat datang, ' . $anggota->nama . ' (' . $anggota->nim . ').');
         } catch (\Throwable $e) {
             Log::warning('OIDC callback failed', ['reason' => $e->getMessage()]);
@@ -385,7 +411,12 @@ class AuthController extends Controller
         $request->session()->forget('pengurus_id');
         $request->session()->put('anggota_id', $anggota->id);
 
-        return redirect()->route('portal.dashboard')
+        $redirectTo = $this->sanitizeInternalRedirect($request->input('redirect'))
+            ?? $this->sanitizeInternalRedirect($request->session()->pull('anggota_login_redirect'));
+        $request->session()->forget('anggota_login_redirect');
+
+        $targetUrl = $redirectTo ?: route('portal.dashboard');
+        return redirect()->to($targetUrl)
             ->with('success', 'Selamat datang, ' . $anggota->nama . ' (' . $anggota->nim . ').');
     }
 
@@ -595,5 +626,21 @@ class AuthController extends Controller
             return redirect()->route('admin.anggota')
                 ->with('error', 'Akun SDI terhubung, namun penarikan data Service Users gagal: ' . $e->getMessage());
         }
+    }
+
+    private function sanitizeInternalRedirect(mixed $raw): ?string
+    {
+        if (! is_string($raw)) {
+            return null;
+        }
+        $trimmed = trim($raw);
+        if ($trimmed === '' || strlen($trimmed) > 500) {
+            return null;
+        }
+        if (! str_starts_with($trimmed, '/') || str_starts_with($trimmed, '//')) {
+            return null;
+        }
+
+        return $trimmed;
     }
 }
