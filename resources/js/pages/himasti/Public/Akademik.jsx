@@ -194,58 +194,34 @@ export default function Akademik({ bankSoalRows = [], kalenderLabel = "Desember 
                             </div>
                         </div>
 
-                        <div className="figma-asp-table-card">
-                            <div style={{ overflowX: "auto" }}>
-                                <table className="figma-asp-table">
-                                    <thead>
-                                        <tr>
-                                            <th style={{ minWidth: "220px" }}>MATA KULIAH</th>
-                                            <th style={{ width: "110px" }}>SEMESTER</th>
-                                            <th style={{ minWidth: "180px" }}>TERSEDIA</th>
-                                            <th style={{ width: "110px" }}>MATERI</th>
-                                            <th style={{ width: "130px" }}>DIPERBARUI</th>
-                                            <th style={{ width: "90px" }} />
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {filteredRows.length === 0 ? (
-                                            <tr>
-                                                <td colSpan={6} style={{ textAlign: "center", color: "#64748B", padding: "26px" }}>
-                                                    Mata kuliah tidak ditemukan.
-                                                </td>
-                                            </tr>
-                                        ) : (
-                                            filteredRows.map((row) => (
-                                                <tr key={row.mata_kuliah}>
-                                                    <td style={{ fontWeight: 800, color: "#0F172A" }}>{row.mata_kuliah}</td>
-                                                    <td>{row.semester}</td>
-                                                    <td>{row.tersedia}</td>
-                                                    <td>{row.jumlah_file} file</td>
-                                                    <td>{row.diperbarui}</td>
-                                                    <td>
-                                                        {currentAnggota && row.download_id ? (
-                                                            <a
-                                                                href={`/file/bank-soal/${row.download_id}`}
-                                                                className="figma-pemira-link"
-                                                            >
-                                                                Unduh
-                                                            </a>
-                                                        ) : (
-                                                            <Link
-                                                                href={currentAnggota ? "/portal/akademik" : "/login?tab=anggota"}
-                                                                className="figma-pemira-link"
-                                                            >
-                                                                Unduh
-                                                            </Link>
-                                                        )}
-                                                    </td>
-                                                </tr>
-                                            ))
-                                        )}
-                                    </tbody>
-                                </table>
+                        {filteredRows.length === 0 ? (
+                            <div className="figma-akd-course-empty">
+                                Mata kuliah tidak ditemukan.
                             </div>
-                        </div>
+                        ) : (
+                            <div className="figma-akd-course-grid">
+                                {filteredRows.map((row) => (
+                                    <article key={row.slug || row.mata_kuliah} className="figma-akd-course-card">
+                                        <span className="figma-akd-code-icon" aria-hidden="true">
+                                            <Code2 size={18} />
+                                        </span>
+                                        <h3>{row.mata_kuliah}</h3>
+                                        <div className="figma-akd-club-meta">
+                                            Semester {row.semester} &middot; {row.jumlah_file} file
+                                        </div>
+                                        <div className="figma-akd-club-meta">{row.tersedia}</div>
+                                        <div className="figma-akd-course-foot">
+                                            <Link
+                                                href={`/bank-soal/${row.slug}`}
+                                                className="figma-pemira-link"
+                                            >
+                                                Lihat berkas &rarr;
+                                            </Link>
+                                        </div>
+                                    </article>
+                                ))}
+                            </div>
+                        )}
                     </div>
                 </section>
 

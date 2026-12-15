@@ -1,12 +1,31 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { router, useForm } from "@inertiajs/react";
 import { Download } from "lucide-react";
 import MemberLayout from "../../../himasti/layouts/MemberLayout";
 import { generalStatusBadge } from "../../../himasti/lib/format";
 
+function jenisBadgeStyle(jenis) {
+    switch (String(jenis || "").toLowerCase()) {
+        case "uts":
+            return { background: "#EFF6FF", color: "#1D4ED8", borderColor: "#BFDBFE" };
+        case "uas":
+            return { background: "#EEF2FF", color: "#4338CA", borderColor: "#C7D2FE" };
+        case "kuis":
+            return { background: "#FEF3C7", color: "#B45309", borderColor: "#FDE68A" };
+        case "tugas":
+            return { background: "#FFFBEB", color: "#B45309", borderColor: "#FDE68A" };
+        case "proyek":
+        case "praktikum":
+            return { background: "#F3E8FF", color: "#7E22CE", borderColor: "#E9D5FF" };
+        default:
+            return { background: "#ECFDF5", color: "#047857", borderColor: "#A7F3D0" };
+    }
+}
+
 export default function Akademik({
     tab = "bank-soal",
     filters = {},
+    jenisOptions = ["UTS", "UAS", "Kuis", "Tugas", "Proyek", "Praktikum", "Materi"],
     bankSoals = [],
     unggahanSaya = [],
     permintaanSaya = [],
@@ -17,6 +36,17 @@ export default function Akademik({
     const [activeTab, setActiveTab] = useState(tab);
     const [q, setQ] = useState(filters.q || "");
     const [semester, setSemester] = useState(filters.semester || "");
+    const [jenis, setJenis] = useState(filters.jenis || "");
+
+    useEffect(() => {
+        setActiveTab(tab);
+    }, [tab]);
+
+    useEffect(() => {
+        setQ(filters.q || "");
+        setSemester(filters.semester || "");
+        setJenis(filters.jenis || "");
+    }, [filters.q, filters.semester, filters.jenis]);
 
     const soalForm = useForm({
         mata_kuliah: "",
@@ -34,7 +64,23 @@ export default function Akademik({
 
     const cariSoal = (e) => {
         e.preventDefault();
-        router.get("/portal/akademik", { tab: "bank-soal", q: q || undefined, semester: semester || undefined }, { preserveState: true });
+        router.get(
+            "/portal/akademik",
+            {
+                tab: "bank-soal",
+                q: q || undefined,
+                semester: semester || undefined,
+                jenis: jenis || undefined,
+            },
+            { preserveState: true }
+        );
+    };
+
+    const resetFilterSoal = () => {
+        setQ("");
+        setSemester("");
+        setJenis("");
+        router.get("/portal/akademik", { tab: "bank-soal" }, { preserveState: true });
     };
 
     const unggahSoal = (e) => {
@@ -69,7 +115,7 @@ export default function Akademik({
 
                 {activeTab === "bank-soal" && (
                     <div className="stack" style={{ gap: "24px" }}>
-                        <form onSubmit={cariSoal} className="card row">
+                        <form onSubmit={cariSoal} className="card row" style={{ flexWrap: "wrap", gap: "10px" }}>
                             <input
                                 type="text"
                                 placeholder="Cari mata kuliah..."
@@ -78,8 +124,20 @@ export default function Akademik({
                                 style={{ flex: 1, minWidth: "200px", padding: "10px 14px", borderRadius: "12px", border: "1.5px solid var(--line)", fontSize: "15.5px" }}
                             />
                             <select
+                                value={jenis}
+                                onChange={(e) => setJenis(e.target.value)}
+                                aria-label="Filter jenis berkas"
+                                style={{ padding: "10px 14px", borderRadius: "12px", border: "1.5px solid var(--line)", fontSize: "15.5px" }}
+                            >
+                                <option value="">Semua Jenis</option>
+                                {jenisOptions.map((j) => (
+                                    <option key={j} value={j}>{j}</option>
+                                ))}
+                            </select>
+                            <select
                                 value={semester}
                                 onChange={(e) => setSemester(e.target.value)}
+                                aria-label="Filter semester"
                                 style={{ padding: "10px 14px", borderRadius: "12px", border: "1.5px solid var(--line)", fontSize: "15.5px" }}
                             >
                                 <option value="">Semua Semester</option>
@@ -88,18 +146,46 @@ export default function Akademik({
                                 ))}
                             </select>
                             <button type="submit" className="btn btn-primary btn-sm">Cari</button>
+                            {(filters.q || filters.jenis || filters.semester) && (
+                                <button type="button" className="btn btn-outline btn-sm" onClick={resetFilterSoal}>
+                                    Reset
+                                </button>
+                            )}
                         </form>
 
                         <div className="card stack">
-                            <h2>Bank Soal Terverifikasi</h2>
+                            <div className="row-between" style={{ gap: "12px", flexWrap: "wrap" }}>
+                                <h2>Bank Soal Terverifikasi</h2>
+                                {(filters.q || filters.jenis || filters.semester) && (
+                                    <div className="row" style={{ gap: "8px", flexWrap: "wrap" }}>
+                                        {filters.q && <span className="badge badge-info">Mata Kuliah: {filters.q}</span>}
+                                        {filters.jenis && <span className="badge badge-info">Jenis: {filters.jenis}</span>}
+                                        {filters.semester && <span className="badge badge-info">Semester {filters.semester}</span>}
+                                    </div>
+                                )}
+                            </div>
                             {bankSoals.length === 0 ? (
-                                <div className="empty">Belum ada bank soal sesuai pencarian.</div>
+                                <div className="empty">
+                                    Belum ada bank soal terverifikasi yang cocok dengan filter tersebut.{" "}
+                                    {(filters.q || filters.jenis || filters.semester) && (
+                                        <button
+                                            type="button"
+                                            className="adm-link-btn"
+                                            style={{ marginLeft: "6px" }}
+                                            onClick={resetFilterSoal}
+                                        >
+                                            Tampilkan semua bank soal
+                                        </button>
+                                    )}
+                                </div>
                             ) : (
                                 <div className="table-wrap">
                                     <table>
                                         <thead>
                                             <tr>
+                                                <th style={{ width: "52px" }}>No</th>
                                                 <th>Mata Kuliah</th>
+                                                <th>Jenis</th>
                                                 <th>Semester</th>
                                                 <th>Tahun</th>
                                                 <th>Pengunggah</th>
@@ -107,9 +193,21 @@ export default function Akademik({
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            {bankSoals.map((b) => (
+                                            {bankSoals.map((b, idx) => (
                                                 <tr key={b.id}>
+                                                    <td className="muted">{idx + 1}</td>
                                                     <td><strong>{b.mata_kuliah}</strong></td>
+                                                    <td>
+                                                        <span
+                                                            className="badge"
+                                                            style={{
+                                                                ...jenisBadgeStyle(b.jenis),
+                                                                fontWeight: 800,
+                                                            }}
+                                                        >
+                                                            {b.jenis || "Materi"}
+                                                        </span>
+                                                    </td>
                                                     <td>Semester {b.semester}</td>
                                                     <td>{b.tahun}</td>
                                                     <td className="muted">{b.pengunggah}</td>

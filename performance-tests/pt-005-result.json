@@ -1,0 +1,199 @@
+{
+  "metrics": {
+    "http_reqs": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 2,
+        "rate": 2.703307659119392
+      }
+    },
+    "http_req_connecting": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "min": 0.511,
+        "med": 0.5257499999999999,
+        "max": 0.5405,
+        "p(90)": 0.53755,
+        "p(95)": 0.539025,
+        "avg": 0.5257499999999999
+      }
+    },
+    "data_sent": {
+      "type": "counter",
+      "contains": "data",
+      "values": {
+        "count": 1434,
+        "rate": 1938.2715915886042
+      }
+    },
+    "http_req_tls_handshaking": {
+      "values": {
+        "p(90)": 0,
+        "p(95)": 0,
+        "avg": 0,
+        "min": 0,
+        "med": 0,
+        "max": 0
+      },
+      "type": "trend",
+      "contains": "time"
+    },
+    "http_req_receiving": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "max": 7.0026,
+        "p(90)": 6.68042,
+        "p(95)": 6.8415099999999995,
+        "avg": 5.3917,
+        "min": 3.7808,
+        "med": 5.3917
+      }
+    },
+    "http_req_waiting": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 363.43665,
+        "min": 311.685,
+        "med": 363.43665,
+        "max": 415.1883,
+        "p(90)": 404.83797000000004,
+        "p(95)": 410.01313500000003
+      }
+    },
+    "http_req_duration": {
+      "contains": "time",
+      "values": {
+        "avg": 368.82835,
+        "min": 315.4658,
+        "med": 368.82835,
+        "max": 422.1909,
+        "p(90)": 411.51839,
+        "p(95)": 416.854645
+      },
+      "type": "trend"
+    },
+    "data_received": {
+      "type": "counter",
+      "contains": "data",
+      "values": {
+        "count": 14001,
+        "rate": 18924.505267665303
+      }
+    },
+    "http_req_failed": {
+      "contains": "default",
+      "values": {
+        "rate": 0.5,
+        "passes": 1,
+        "fails": 1
+      },
+      "thresholds": {
+        "rate<1": {
+          "ok": true
+        }
+      },
+      "type": "rate"
+    },
+    "http_req_duration{expected_response:true}": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 422.1909,
+        "min": 422.1909,
+        "med": 422.1909,
+        "max": 422.1909,
+        "p(90)": 422.1909,
+        "p(95)": 422.1909
+      }
+    },
+    "http_req_blocked": {
+      "contains": "time",
+      "values": {
+        "max": 1.1628,
+        "p(90)": 1.09762,
+        "p(95)": 1.13021,
+        "avg": 0.8369,
+        "min": 0.511,
+        "med": 0.8369
+      },
+      "type": "trend"
+    },
+    "iteration_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "min": 739.8344,
+        "med": 739.8344,
+        "max": 739.8344,
+        "p(90)": 739.8344,
+        "p(95)": 739.8344,
+        "avg": 739.8344
+      }
+    },
+    "http_req_sending": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "min": 0,
+        "med": 0,
+        "max": 0,
+        "p(90)": 0,
+        "p(95)": 0,
+        "avg": 0
+      }
+    },
+    "checks": {
+      "contains": "default",
+      "values": {
+        "rate": 1,
+        "passes": 1,
+        "fails": 0
+      },
+      "type": "rate"
+    },
+    "iterations": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 1,
+        "rate": 1.351653829559696
+      }
+    }
+  },
+  "root_group": {
+    "name": "",
+    "path": "",
+    "id": "d41d8cd98f00b204e9800998ecf8427e",
+    "groups": [],
+    "checks": [
+      {
+        "fails": 0,
+        "name": "Halaman login terbuka",
+        "path": "::Halaman login terbuka",
+        "id": "31ccb716f737f08989175198e27e3507",
+        "passes": 1
+      }
+    ]
+  },
+  "options": {
+    "noColor": false,
+    "summaryTrendStats": [
+      "avg",
+      "min",
+      "med",
+      "max",
+      "p(90)",
+      "p(95)"
+    ],
+    "summaryTimeUnit": ""
+  },
+  "state": {
+    "isStdOutTTY": true,
+    "isStdErrTTY": true,
+    "testRunDurationMs": 739.8344
+  }
+}

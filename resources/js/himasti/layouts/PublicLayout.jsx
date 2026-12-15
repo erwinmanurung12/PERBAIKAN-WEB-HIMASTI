@@ -142,11 +142,15 @@ export default function PublicLayout({ title, children }) {
                     <div className="himasti-nav-pill">
                         <div className="himasti-nav-inner">
                             {/* Logo & Nama Organisasi — sengaja non-klik agar tidak redundan dengan Beranda */}
-                            <div className="himasti-brand" aria-label="HIMASTI S1 Informatika IT Del">
+                            <div className="himasti-brand" aria-label="HIMASTI Himpunan Mahasiswa S1 Informatika">
                                 <img src={site?.logo_url || "/img/himasti-logo.png"} alt="Logo HIMASTI IT Del" />
                                 <div className="himasti-brand-text">
                                     <span className="himasti-brand-name">HIMASTI</span>
-                                    <span className="himasti-brand-sub">S1 Informatika &middot; IT Del</span>
+                                    <span className="himasti-brand-sub">
+                                        Himpunan Mahasiswa
+                                        <br />
+                                        S1 Informatika
+                                    </span>
                                 </div>
                             </div>
 
